@@ -1,0 +1,129 @@
+package com.employeemanagement.app.controller;
+
+import com.employeemanagement.app.service.EmployeeService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(EmployeeController.class)
+public class EmployeeControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private EmployeeService employeeService;
+
+    @Test
+    void testCreateEmployee() throws Exception {
+        String requestJson = """
+            {
+              "empName": "Mayur",
+              "email": "mayur@gmail.com",
+              "phone": "9876543210",
+              "deptId": 1,
+              "salary": 45000,
+              "hireDate": "2026-03-31",
+              "status": "ACTIVE"
+            }
+            """;
+
+        var response = new com.employeemanagement.app.dto.EmployeeResponseDto();
+        response.setEmpId(1L);
+        response.setEmpName("Mayur");
+        response.setEmail("mayur@gmail.com");
+        response.setPhone("9876543210");
+        response.setDeptId(1L);
+        response.setDeptName("IT");
+        response.setSalary(new java.math.BigDecimal("45000"));
+        response.setHireDate(java.time.LocalDate.parse("2026-03-31"));
+        response.setStatus("ACTIVE");
+
+        when(employeeService.createEmployee(any())).thenReturn(response);
+
+        mockMvc.perform(post("/api/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.empName").value("Mayur"))
+                .andExpect(jsonPath("$.deptName").value("IT"));
+    }
+
+    @Test
+    void testGetAllEmployees() throws Exception {
+        var response = new com.employeemanagement.app.dto.EmployeeResponseDto();
+        response.setEmpId(1L);
+        response.setEmpName("Mayur");
+        response.setEmail("mayur@gmail.com");
+        response.setPhone("9876543210");
+        response.setDeptId(1L);
+        response.setDeptName("IT");
+        response.setSalary(new java.math.BigDecimal("45000"));
+        response.setHireDate(java.time.LocalDate.parse("2026-03-31"));
+        response.setStatus("ACTIVE");
+
+        when(employeeService.getAllEmployees()).thenReturn(List.of(response));
+
+        mockMvc.perform(get("/api/employees"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].empName").value("Mayur"));
+    }
+
+    @Test
+    void testUpdateEmployee() throws Exception {
+        String requestJson = """
+            {
+              "empName": "Mayur Patil",
+              "email": "mayur@gmail.com",
+              "phone": "9999999999",
+              "deptId": 1,
+              "salary": 50000,
+              "hireDate": "2026-03-31",
+              "status": "ACTIVE"
+            }
+            """;
+
+        var response = new com.employeemanagement.app.dto.EmployeeResponseDto();
+        response.setEmpId(1L);
+        response.setEmpName("Mayur Patil");
+        response.setEmail("mayur@gmail.com");
+        response.setPhone("9999999999");
+        response.setDeptId(1L);
+        response.setDeptName("IT");
+        response.setSalary(new java.math.BigDecimal("50000"));
+        response.setHireDate(java.time.LocalDate.parse("2026-03-31"));
+        response.setStatus("ACTIVE");
+
+        when(employeeService.updateEmployee(eq(1L), any())).thenReturn(response);
+
+        mockMvc.perform(put("/api/employees/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.phone").value("9999999999"));
+    }
+
+    @Test
+    void testDeleteEmployee() throws Exception {
+        doNothing().when(employeeService).deleteEmployee(1L);
+
+        mockMvc.perform(delete("/api/employees/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Employee deleted successfully"));
+    }
+}
